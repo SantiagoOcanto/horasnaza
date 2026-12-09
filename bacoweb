@@ -1,0 +1,1163 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mis horas · Pilates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAF6F3; --surface:#FFFFFF; --surface-2:#FDFAF8;
+  --ink:#2B2126; --muted:#76666D; --line:#EFE5E2; --line-2:#E6D9D6;
+  --rose-50:#FDF2F5; --rose-100:#F9E1E8; --rose-200:#F2C6D3; --rose-400:#DE91A9; --rose-600:#B4567A; --rose-700:#93405F;
+  --ok:#3F7A5A; --warn:#A8642A;
+  --radius:20px;
+  --shadow:0 1px 2px rgba(80,40,55,.04),0 6px 24px rgba(120,60,85,.06);
+  --shadow-lg:0 20px 60px rgba(90,40,60,.18);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:Manrope,system-ui,sans-serif;color:var(--ink);font-size:15px;line-height:1.45;
+  background:var(--bg);
+  background-image:radial-gradient(900px 500px at 100% -10%,#F8E3EA 0%,transparent 60%),radial-gradient(700px 400px at -10% 110%,#F6ECE6 0%,transparent 60%);
+  background-attachment:fixed;min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3,h4{margin:0;font-weight:600}
+.serif{font-family:Fraunces,Georgia,serif}
+.muted{color:var(--muted)} .small{font-size:13px}
+.wrap{max-width:1320px;margin:0 auto;padding:24px 20px 60px}
+
+/* Header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:46px;height:46px;border-radius:15px;background:var(--rose-100);display:grid;place-items:center;color:var(--rose-600)}
+.brand h1{font-family:Fraunces,Georgia,serif;font-size:26px;letter-spacing:-.01em;line-height:1.1}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.top-actions{display:flex;align-items:center;gap:10px}
+.sync-pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .25s var(--ease)}
+.sync-pill:hover{border-color:var(--rose-200)}
+.sync-pill .dot{width:8px;height:8px;border-radius:50%;background:#C9BDB9}
+.sync-pill.ok .dot{background:#6BB38A}
+.sync-pill.syncing .dot{background:var(--rose-400);animation:pulse 1s infinite}
+.sync-pill.error .dot{background:#E0A15E}
+.icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface);display:grid;place-items:center;cursor:pointer;color:var(--muted);transition:all .25s var(--ease)}
+.icon-btn:hover{color:var(--rose-600);border-color:var(--rose-200);background:var(--rose-50)}
+.icon-btn.gear:hover svg{transform:rotate(45deg)}
+.icon-btn svg{transition:transform .4s var(--ease)}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.card-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.card-title h3{font-family:Fraunces,Georgia,serif;font-size:19px}
+.eyebrow{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+
+/* Buttons */
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .2s var(--ease);white-space:nowrap}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:10px}
+.btn.primary{background:var(--rose-600);color:#fff}
+.btn.primary:hover{background:var(--rose-700);transform:translateY(-1px)}
+.btn.ghost{background:transparent;border:1px solid var(--line-2);color:var(--ink)}
+.btn.ghost:hover{background:var(--rose-50);border-color:var(--rose-200)}
+.btn.danger{color:#A33F4F}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.link{background:none;border:0;padding:0;color:var(--muted);font-weight:600;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.link:hover{color:var(--rose-600)}
+
+/* Week */
+.week-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.week-nav{display:flex;align-items:center;gap:6px}
+.week-nav .icon-btn{width:36px;height:36px;border-radius:10px}
+#weekLabel{font-family:Fraunces,Georgia,serif;font-size:22px;flex:1;min-width:200px}
+.week-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#weekStats{font-size:13px;color:var(--muted);margin-right:4px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:14px;font-size:12px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--ink)}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block}
+.legend .sep{flex:1}
+.lg-pend,.lg-done{display:inline-flex;align-items:center;gap:6px}
+.lg-pend b{width:16px;height:12px;border:1.5px dashed #CDB7BE;border-radius:4px}
+.lg-done b{width:16px;height:12px;background:var(--rose-100);border-radius:4px}
+
+.week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.day{background:var(--surface-2);border:1px solid var(--line);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:240px;transition:background .3s}
+.day.is-today{background:var(--rose-50);border-color:var(--rose-200)}
+.week-grid.animate .day{animation:fadeUp .45s var(--ease) both;animation-delay:calc(var(--i) * 35ms)}
+.day-head{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;padding:2px 2px 6px;border-bottom:1px solid var(--line)}
+.dname{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--muted)}
+.dnum{font-family:Fraunces,Georgia,serif;font-size:22px;line-height:1.1}
+.is-today .dnum{color:var(--rose-600)}
+.dtot{text-align:right;font-size:12px;display:flex;flex-direction:column}
+.dtot b{font-size:13px}
+.dtot span{color:var(--muted)}
+.day-items{display:flex;flex-direction:column;gap:7px;flex:1}
+.add-slot{border:1.5px dashed var(--line-2);background:transparent;border-radius:12px;padding:7px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;transition:all .2s var(--ease)}
+.add-slot:hover{border-color:var(--rose-400);color:var(--rose-600);background:#fff}
+
+/* Class card */
+.cls{position:relative;display:flex;gap:6px;background:var(--surface);border:1.5px dashed var(--c-line);border-radius:14px;padding:9px 8px 9px 13px;transition:background .35s var(--ease),border-color .35s,transform .2s var(--ease),box-shadow .2s}
+.cls::before{content:"";position:absolute;left:-1px;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:var(--c-line)}
+.cls:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(120,60,85,.08)}
+.cls.is-done{background:var(--c-bg);border:1.5px solid transparent}
+.cls.is-done::before{background:var(--c-ink);opacity:.35}
+.cls-body{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;gap:1px}
+.cls-time{font-size:11.5px;font-weight:700;color:var(--muted)}
+.cls.is-done .cls-time{color:var(--c-ink);opacity:.75}
+.cls-loc{font-weight:700;color:var(--c-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.cls-meta{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cls.is-done .cls-meta{color:var(--c-ink)}
+.cls-note{font-size:11.5px;color:var(--muted);font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chk{flex:none;align-self:center;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--c-line);background:#fff;color:transparent;display:grid;place-items:center;cursor:pointer;transition:all .25s var(--ease)}
+.chk:hover{color:var(--c-ink);border-color:var(--c-ink)}
+.cls.is-done .chk{background:var(--c-ink);border-color:var(--c-ink);color:#fff}
+.cls.pop .chk{animation:pop .55s var(--ease)}
+.cls.pop{animation:glow .9s var(--ease)}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--c-line);border-top-color:var(--c-ink);animation:spin .7s linear infinite}
+.cls.is-saving .chk{background:#fff;border-color:var(--c-line)}
+
+.empty{grid-column:1/-1;text-align:center;padding:50px 20px;border:1.5px dashed var(--line-2);border-radius:18px;background:var(--surface-2)}
+.empty h4{font-family:Fraunces,Georgia,serif;font-size:20px;margin-bottom:6px}
+.empty p{color:var(--muted);margin:0 0 16px}
+
+/* Lower */
+.lower{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:18px;margin-top:18px;align-items:start}
+.stat-row{display:flex;gap:10px;margin-bottom:14px}
+.stat{flex:1;background:var(--rose-50);border-radius:14px;padding:12px 14px}
+.stat .eyebrow{display:block;margin-bottom:2px}
+.stat b{font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600}
+.today-list{display:flex;flex-direction:column;gap:7px}
+#tPend{font-size:12px;font-weight:700;color:var(--rose-600)}
+
+/* Forms */
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field label,.flabel{font-size:12px;font-weight:700;color:var(--muted)}
+input[type=text],input[type=number],input[type=date],input[type=time],input[type=url],input:not([type]),select{
+  width:100%;border:1.5px solid var(--line-2);background:#fff;border-radius:12px;padding:9px 12px;outline:none;transition:border-color .2s,box-shadow .2s;min-height:42px}
+input:focus,select:focus{border-color:var(--rose-400);box-shadow:0 0 0 4px var(--rose-100)}
+input:disabled,select:disabled{background:var(--surface-2);color:var(--muted)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toggle{display:flex;align-items:center;gap:10px;cursor:pointer;margin:4px 0 14px;font-size:13.5px;font-weight:600;user-select:none}
+.toggle input{position:absolute;opacity:0;pointer-events:none}
+.toggle .tr{width:40px;height:23px;border-radius:999px;background:var(--line-2);position:relative;flex:none;transition:background .25s}
+.toggle .tr::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .25s var(--ease)}
+.toggle input:checked+.tr{background:var(--rose-600)}
+.toggle input:checked+.tr::after{transform:translateX(17px)}
+.toggle input:focus-visible+.tr{box-shadow:0 0 0 4px var(--rose-100)}
+.hint{font-size:12.5px;color:var(--muted);margin:-4px 0 12px}
+
+/* Month */
+.month-nav{display:flex;align-items:center;gap:6px}
+.month-nav .icon-btn{width:32px;height:32px;border-radius:9px}
+.m-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,var(--rose-100),#FBEDE6);margin-bottom:12px}
+.m-hero b{font-family:Fraunces,Georgia,serif;font-size:34px;line-height:1;font-weight:600;color:var(--rose-700)}
+.m-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.m-grid div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.m-grid b{display:block;font-size:17px}
+.sub-h{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:6px 0 10px}
+.loc-row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin-bottom:12px}
+.loc-row .nm{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.loc-row .nm i{width:10px;height:10px;border-radius:50%;background:var(--c-line)}
+.loc-row .vl{text-align:right;font-size:13px}
+.loc-row .vl span{color:var(--muted);margin-right:8px}
+.bar{grid-column:1/-1;height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.bar span{display:block;height:100%;border-radius:99px;background:var(--c-line);width:0;transition:width .8s var(--ease)}
+.days-list{display:flex;flex-direction:column;max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.days-list div{display:flex;align-items:center;gap:10px;padding:8px 12px;font-size:13px;border-bottom:1px solid var(--line)}
+.days-list div:last-child{border-bottom:0}
+.days-list .d{width:72px;color:var(--muted);font-weight:600}
+.days-list .dots{flex:1;display:flex;gap:4px}
+.days-list .dots i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.days-list .h{width:56px;text-align:right}
+.days-list .m{width:92px;text-align:right;font-weight:700}
+
+/* Dialog */
+dialog.dlg{border:0;border-radius:22px;padding:0;width:min(440px,calc(100vw - 28px));box-shadow:var(--shadow-lg);background:var(--surface);color:var(--ink)}
+dialog.dlg::backdrop{background:rgba(60,35,45,.28);backdrop-filter:blur(3px)}
+dialog.dlg[open]{animation:dlgIn .3s var(--ease)}
+.dlg form{padding:20px 22px 18px}
+.dlg-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.dlg-head h3{font-family:Fraunces,Georgia,serif;font-size:21px}
+.dlg-head .icon-btn{width:34px;height:34px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:14px}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0}
+.seg span{display:block;text-align:center;padding:7px;border-radius:9px;font-weight:700;font-size:13px;color:var(--muted);transition:all .2s}
+.seg input:checked+span{background:#fff;color:var(--rose-700);box-shadow:0 1px 4px rgba(120,60,85,.12)}
+.seg input:disabled+span{cursor:not-allowed}
+.dlg-foot{display:flex;align-items:center;gap:8px;margin-top:6px}
+.grow{flex:1}
+#itemForm[data-tipo="Extra"] .only-clase,#itemForm[data-tipo="Clase"] .only-extra,#itemForm[data-mode="edit"] .only-new{display:none}
+.lock-note{background:var(--rose-50);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--rose-700);margin:0 0 12px}
+
+/* Drawer */
+.scrim{position:fixed;inset:0;background:rgba(60,35,45,.22);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .3s;z-index:40}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--bg);z-index:41;transform:translateX(102%);transition:transform .42s var(--ease);display:flex;flex-direction:column;box-shadow:var(--shadow-lg)}
+.drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px;border-bottom:1px solid var(--line)}
+.drawer-head h3{font-family:Fraunces,Georgia,serif;font-size:22px}
+.drawer-body{overflow:auto;padding:18px 22px 40px;flex:1}
+.drawer section{margin-bottom:26px}
+.drawer h4{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:10px}
+.loc{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--c-line);border-radius:16px;padding:12px 14px;margin-bottom:10px;transition:border-color .3s,opacity .3s}
+.loc.is-archived{opacity:.6}
+.loc-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.loc-top input{font-weight:700}
+.tag{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+.loc-mid{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.money-in{position:relative;flex:1;max-width:180px}
+.money-in span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:700}
+.money-in input{padding-left:26px}
+.swatches{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.sw{position:relative;cursor:pointer}
+.sw input{position:absolute;opacity:0}
+.sw span{display:block;width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--ring);transition:transform .2s var(--ease),box-shadow .2s}
+.sw:hover span{transform:scale(1.08)}
+.sw input:checked+span{box-shadow:0 0 0 2px var(--ink)}
+.sw input:focus-visible+span{box-shadow:0 0 0 4px var(--rose-200)}
+.loc-actions{display:flex;align-items:center;justify-content:space-between}
+.newloc{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.conn-status{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:12px;padding:10px 12px;border-radius:12px;background:var(--surface)}
+.conn-status .dot{width:8px;height:8px;border-radius:50%;background:#C9BDB9}
+.conn-status.ok .dot{background:#6BB38A}.conn-status.error .dot{background:#E0A15E}.conn-status.syncing .dot{background:var(--rose-400)}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.steps{margin:0 0 14px;padding-left:20px;font-size:13px;color:var(--muted)}
+.steps li{margin-bottom:5px}
+.steps b{color:var(--ink)}
+details.code{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+details.code summary{cursor:pointer;padding:12px 14px;font-weight:700;font-size:13.5px;display:flex;justify-content:space-between;align-items:center;list-style:none}
+details.code summary::-webkit-details-marker{display:none}
+details.code pre{margin:0;padding:14px;background:#2B2126;color:#F6E7EC;font-size:11.5px;line-height:1.5;max-height:340px;overflow:auto;white-space:pre}
+
+/* Toasts */
+.toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:60;align-items:center;pointer-events:none;width:calc(100% - 32px);max-width:460px}
+.toast{display:flex;align-items:center;gap:10px;background:#2B2126;color:#fff;padding:11px 16px;border-radius:14px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow-lg);opacity:0;transform:translateY(10px) scale(.98);transition:all .3s var(--ease)}
+.toast.show{opacity:1;transform:none}
+.toast .ti{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#6BB38A;flex:none;font-weight:800;font-size:12px}
+.toast.warn .ti{background:#E0A15E}
+.toast.info .ti{background:var(--rose-400)}
+
+/* Animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes dlgIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(222,145,169,.5)}100%{box-shadow:0 0 0 12px rgba(222,145,169,0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{opacity:.35}}
+.fade-in{animation:fadeUp .5s var(--ease) both}
+
+/* Responsive */
+@media (max-width:1180px){
+  .week-grid{grid-template-columns:repeat(7,minmax(172px,1fr));overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px}
+  .day{scroll-snap-align:start}
+  .lower{grid-template-columns:1fr 1fr}
+  .lower .month{grid-column:1/-1}
+}
+@media (max-width:640px){
+  .wrap{padding:16px 16px 50px}
+  .brand h1{font-size:22px}.brand p{display:none}
+  .sync-pill #syncText{display:none}.sync-pill{padding:10px}
+  #weekLabel{font-size:19px;order:-1;flex-basis:100%}
+  .week-tools{width:100%}.week-tools .btn{flex:1;justify-content:center}
+  #weekStats{flex-basis:100%}
+  .week-grid{grid-template-columns:1fr;overflow:visible}
+  .day{min-height:0}
+  .lower{grid-template-columns:1fr}
+  .m-grid{grid-template-columns:1fr 1fr}
+  .m-hero b{font-size:28px}
+  .card{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none"><circle cx="13" cy="13" r="9" stroke="currentColor" stroke-width="2.2"/><rect x="2" y="10" width="4" height="6" rx="1.5" fill="currentColor"/><rect x="20" y="10" width="4" height="6" rx="1.5" fill="currentColor"/></svg>
+      </div>
+      <div><h1>Mis horas</h1><p>Registro de clases de Pilates</p></div>
+    </div>
+    <div class="top-actions">
+      <button class="sync-pill" id="syncPill" title="Estado de Google Sheets"><span class="dot"></span><span id="syncText"></span></button>
+      <button class="icon-btn gear" id="gearBtn" aria-label="Gestionar locales y conexión" title="Gestionar locales">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="card fade-in">
+    <div class="week-bar">
+      <div class="week-nav">
+        <button class="icon-btn" id="prevWeek" aria-label="Semana anterior"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <button class="btn ghost sm" id="todayBtn">Hoy</button>
+        <button class="icon-btn" id="nextWeek" aria-label="Semana siguiente"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></button>
+      </div>
+      <h2 id="weekLabel"></h2>
+      <div class="week-tools">
+        <span id="weekStats"></span>
+        <button class="btn ghost sm" id="copyWeekBtn" title="Copia las clases de la semana anterior como pendientes">Copiar semana anterior</button>
+        <button class="btn primary sm" id="addBtn">+ Nueva clase</button>
+      </div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="week-grid animate" id="weekGrid"></div>
+  </section>
+
+  <div class="lower">
+    <section class="card fade-in" style="animation-delay:.05s">
+      <div class="card-title"><div><span class="eyebrow">Hoy</span><h3 id="todayLabel"></h3></div><span id="tPend"></span></div>
+      <div class="stat-row">
+        <div class="stat"><span class="eyebrow">Horas validadas</span><b id="tHours">0 h</b></div>
+        <div class="stat"><span class="eyebrow">Generado</span><b id="tMoney">$ 0</b></div>
+      </div>
+      <div class="today-list" id="tList"></div>
+    </section>
+
+    <section class="card fade-in" style="animation-delay:.1s">
+      <div class="card-title"><div><span class="eyebrow">Carga rápida</span><h3>Hora extra</h3></div></div>
+      <form id="extraForm" autocomplete="off">
+        <div class="row2">
+          <div class="field"><label for="exFecha">Fecha</label><input type="date" id="exFecha" name="fecha" required></div>
+          <div class="field"><label for="exHoras">Horas</label><input type="number" id="exHoras" name="horas" min="0.25" step="0.25" placeholder="1,5" required></div>
+        </div>
+        <div class="field"><label for="exLocal">Local</label><select id="exLocal" name="localId" required></select></div>
+        <div class="field"><label for="exNota">Nota (opcional)</label><input id="exNota" name="nota" maxlength="80" placeholder="Reemplazo, clase privada…"></div>
+        <label class="toggle"><input type="checkbox" name="validar" checked><span class="tr"></span>Ya la realicé · validar y guardar</label>
+        <p class="hint">Si la dejás sin validar, queda como pendiente en el calendario y no suma hasta que marques el check.</p>
+        <button class="btn primary" type="submit" style="width:100%;justify-content:center">Agregar hora extra</button>
+      </form>
+    </section>
+
+    <section class="card month fade-in" style="animation-delay:.15s">
+      <div class="card-title">
+        <div><span class="eyebrow">Resumen mensual</span><h3 id="monthLabel"></h3></div>
+        <div class="month-nav">
+          <button class="icon-btn" id="prevMonth" aria-label="Mes anterior"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <button class="icon-btn" id="nextMonth" aria-label="Mes siguiente"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></button>
+        </div>
+      </div>
+      <div class="m-hero"><div><span class="eyebrow">Ganancia del mes</span><br><b id="mTotal">$ 0</b></div><span class="small muted" id="mSub"></span></div>
+      <div class="m-grid">
+        <div><span class="eyebrow">Confirmadas</span><b id="mHours">0 h</b></div>
+        <div><span class="eyebrow">Extras</span><b id="mExtra">0 h</b></div>
+        <div><span class="eyebrow">Sin validar</span><b id="mPend">0</b></div>
+      </div>
+      <div class="sub-h">Por local</div>
+      <div id="mLocales"></div>
+      <div class="sub-h">Por día</div>
+      <div id="mDays"></div>
+    </section>
+  </div>
+</div>
+
+<!-- Modal clase -->
+<dialog class="dlg" id="itemDlg">
+  <form id="itemForm" data-tipo="Clase" data-mode="new" autocomplete="off">
+    <div class="dlg-head"><h3 id="itemTitle">Nueva clase</h3><button type="button" class="icon-btn" data-close aria-label="Cerrar">✕</button></div>
+    <div class="seg">
+      <label><input type="radio" name="tipo" value="Clase" checked><span>Clase</span></label>
+      <label><input type="radio" name="tipo" value="Extra"><span>Hora extra</span></label>
+    </div>
+    <p class="lock-note" id="lockNote" hidden>Esta clase ya está validada y guardada. Para editarla o eliminarla, primero desmarcá el check.</p>
+    <div class="row2">
+      <div class="field"><label>Fecha</label><input type="date" name="fecha" required></div>
+      <div class="field"><label>Local</label><select name="localId" required></select></div>
+    </div>
+    <div class="row2 only-clase">
+      <div class="field"><label>Inicio</label><input type="time" name="inicio" step="300"></div>
+      <div class="field"><label>Fin</label><input type="time" name="fin" step="300"></div>
+    </div>
+    <div class="field only-extra"><label>Horas</label><input type="number" name="horas" min="0.25" step="0.25"></div>
+    <div class="field"><label>Nota (opcional)</label><input name="nota" maxlength="80"></div>
+    <div class="field only-new only-clase"><label>Repetir</label>
+      <select name="repetir"></select>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn ghost danger sm" id="itemDelete">Eliminar</button>
+      <span class="grow"></span>
+      <button type="button" class="btn ghost sm" data-close>Cancelar</button>
+      <button type="submit" class="btn primary sm" id="itemSave">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Panel oculto -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="Gestión">
+  <div class="drawer-head"><h3>Gestión</h3><button class="icon-btn" id="drawerClose" aria-label="Cerrar">✕</button></div>
+  <div class="drawer-body">
+    <section>
+      <h4>Tus locales y tarifas</h4>
+      <p class="hint">El valor por hora queda fijo para todas las clases que valides de ahora en más. Cambiarlo no modifica horas ya validadas.</p>
+      <div id="localesList"></div>
+    </section>
+    <section>
+      <h4>Nuevo local</h4>
+      <form class="newloc" id="newLocalForm" autocomplete="off">
+        <div class="field"><label>Nombre</label><input name="nombre" required maxlength="40" placeholder="Ej.: Estudio Norte"></div>
+        <div class="field"><label>Valor por hora</label><label class="money-in" style="max-width:none"><span>$</span><input name="tarifa" type="number" min="0" step="any" required placeholder="Ej.: 8000"></label></div>
+        <span class="flabel">Color</span>
+        <div id="newSwatches" style="margin-top:6px"></div>
+        <button class="btn primary" type="submit" style="width:100%;justify-content:center">Agregar local</button>
+      </form>
+    </section>
+    <section id="connSection">
+      <h4>Google Sheets</h4>
+      <div class="conn-status" id="connStatus"><span class="dot"></span><span></span></div>
+      <div class="field"><label for="urlInput">URL del Web App (termina en /exec)</label><input id="urlInput" type="url" placeholder="https://script.google.com/macros/s/…/exec"></div>
+      <div class="btn-row">
+        <button class="btn primary sm" id="connectBtn">Guardar y sincronizar</button>
+        <button class="btn ghost sm" id="disconnectBtn">Desconectar</button>
+      </div>
+      <ol class="steps">
+        <li>Creá una hoja nueva en <b>Google Sheets</b>.</li>
+        <li><b>Extensiones → Apps Script</b>, pegá el código de abajo en <b>Code.gs</b> y guardá.</li>
+        <li><b>Implementar → Nueva implementación → Aplicación web</b>. Ejecutar como: <b>Yo</b>. Acceso: <b>Cualquier usuario</b>.</li>
+        <li>Autorizá los permisos, copiá la URL y pegala acá. Las pestañas se crean solas.</li>
+      </ol>
+      <details class="code">
+        <summary>Código Apps Script (Code.gs) <button type="button" class="btn ghost sm" id="copyGs">Copiar</button></summary>
+        <pre id="gsPre"></pre>
+      </details>
+    </section>
+  </div>
+</aside>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script type="text/plain" id="gsCode">
+/**
+ * Mis horas · Pilates — Backend en Google Apps Script
+ * Hojas: Locales · Agenda_Semanal · Horas_Registradas
+ * Solo las clases validadas con el check llegan a Horas_Registradas.
+ *
+ * Despliegue: Implementar → Nueva implementación → Aplicación web
+ *   Ejecutar como: Yo · Quién tiene acceso: Cualquier usuario
+ * Si modificás el código: Implementar → Gestionar implementaciones → Editar → Nueva versión.
+ */
+const SCHEMA = {
+  Locales: {
+    cols: ['id', 'nombre', 'tarifa', 'color', 'activo', 'actualizado'],
+    text: ['id', 'nombre', 'color', 'activo', 'actualizado']
+  },
+  Agenda_Semanal: {
+    cols: ['id', 'fecha', 'tipo', 'inicio', 'fin', 'horas', 'localId', 'nota', 'estado', 'registroId'],
+    text: ['id', 'fecha', 'tipo', 'inicio', 'fin', 'localId', 'nota', 'estado', 'registroId']
+  },
+  Horas_Registradas: {
+    cols: ['id', 'fecha', 'localId', 'local', 'tipo', 'horas', 'tarifa', 'monto', 'origenId', 'validadoEn'],
+    text: ['id', 'fecha', 'localId', 'local', 'tipo', 'origenId', 'validadoEn']
+  }
+};
+
+function doGet(e) {
+  try {
+    ensureSheets_();
+    const data = {};
+    Object.keys(SCHEMA).forEach(function (name) { data[name] = readSheet_(name); });
+    return json_({ ok: true, data: data, serverTime: new Date().toISOString() });
+  } catch (err) {
+    return json_({ ok: false, error: String(err) });
+  }
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    ensureSheets_();
+    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const ops = body.ops || [];
+    ops.forEach(applyOp_);
+    return json_({ ok: true, applied: ops.length });
+  } catch (err) {
+    return json_({ ok: false, error: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function applyOp_(op) {
+  if (!SCHEMA[op.sheet]) throw new Error('Hoja no permitida: ' + op.sheet);
+  if (op.op === 'upsert') upsert_(op.sheet, op.row || {});
+  else if (op.op === 'delete') delete_(op.sheet, op.id);
+  else throw new Error('Operación desconocida: ' + op.op);
+}
+
+function ensureSheets_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  Object.keys(SCHEMA).forEach(function (name) {
+    let sh = ss.getSheetByName(name);
+    if (!sh) sh = ss.insertSheet(name);
+    if (sh.getLastRow() === 0) {
+      const cols = SCHEMA[name].cols;
+      sh.getRange(1, 1, 1, cols.length).setValues([cols])
+        .setFontWeight('bold').setBackground('#F7D3DC').setFontColor('#5A2238');
+      sh.setFrozenRows(1);
+    }
+  });
+}
+
+function sheet_(name) {
+  return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
+}
+
+function findRow_(sh, id) {
+  const last = sh.getLastRow();
+  if (last < 2) return -1;
+  const ids = sh.getRange(2, 1, last - 1, 1).getDisplayValues();
+  for (let i = 0; i < ids.length; i++) {
+    if (String(ids[i][0]) === String(id)) return i + 2;
+  }
+  return -1;
+}
+
+function upsert_(name, row) {
+  if (!row.id) throw new Error('Fila sin id');
+  const sh = sheet_(name);
+  const cols = SCHEMA[name].cols;
+  const text = SCHEMA[name].text;
+  const values = [cols.map(function (c) { return (row[c] === undefined || row[c] === null) ? '' : row[c]; })];
+  const formats = [cols.map(function (c) { return text.indexOf(c) >= 0 ? '@' : '#,##0.00'; })];
+  let r = findRow_(sh, row.id);
+  if (r < 0) {
+    r = sh.getLastRow() + 1;
+    if (r > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 50);
+  }
+  const range = sh.getRange(r, 1, 1, cols.length);
+  range.setNumberFormats(formats);
+  range.setValues(values);
+}
+
+function delete_(name, id) {
+  const sh = sheet_(name);
+  const r = findRow_(sh, id);
+  if (r > 0) sh.deleteRow(r);
+}
+
+function readSheet_(name) {
+  const sh = sheet_(name);
+  const last = sh.getLastRow();
+  if (last < 2) return [];
+  const cols = SCHEMA[name].cols;
+  const tz = Session.getScriptTimeZone();
+  const vals = sh.getRange(2, 1, last - 1, cols.length).getValues();
+  return vals.filter(function (r) { return r[0] !== ''; }).map(function (r) {
+    const o = {};
+    cols.forEach(function (c, i) {
+      let v = r[i];
+      if (v instanceof Date) {
+        const fmt = (c === 'inicio' || c === 'fin') ? 'HH:mm' : (c === 'fecha' ? 'yyyy-MM-dd' : "yyyy-MM-dd'T'HH:mm:ss");
+        v = Utilities.formatDate(v, tz, fmt);
+      }
+      o[c] = v;
+    });
+    return o;
+  });
+}
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+</script>
+
+<script>
+/* ---------- Utilidades ---------- */
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseYmd = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const startOfWeek = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); return addDays(x, -((x.getDay() + 6) % 7)); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const num = v => { if (typeof v === 'number') return v; const n = parseFloat(String(v ?? '').replace(',', '.')); return isNaN(n) ? 0 : n; };
+const round2 = n => Math.round(n * 100) / 100;
+const sum = (arr, k) => arr.reduce((s, x) => s + num(x[k]), 0);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const nf = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 });
+const cf = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const fmtH = h => nf.format(round2(h)) + ' h';
+const money = n => cf.format(round2(n));
+const DAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+const MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const MS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const ICON = {
+  check: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  plus: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
+};
+
+const PALETTE = [
+  { key: 'rosa',        name: 'Rosa',        bg: '#F7D6DF', ink: '#8A3352', line: '#E9A9BA' },
+  { key: 'melocoton',   name: 'Melocotón',   bg: '#FADFCB', ink: '#87471F', line: '#F0B993' },
+  { key: 'lavanda',     name: 'Lavanda',     bg: '#E4DBF4', ink: '#55408A', line: '#C4B3E6' },
+  { key: 'salvia',      name: 'Salvia',      bg: '#D8EADB', ink: '#386545', line: '#A9CFB0' },
+  { key: 'celeste',     name: 'Celeste',     bg: '#D6E6F4', ink: '#2F5D86', line: '#A7C7E6' },
+  { key: 'mantequilla', name: 'Mantequilla', bg: '#F6ECC2', ink: '#735B12', line: '#E3CD7E' },
+  { key: 'lila',        name: 'Lila',        bg: '#F0D9EE', ink: '#763670', line: '#DCAED8' },
+  { key: 'menta',       name: 'Menta',       bg: '#D1EDE5', ink: '#2B6658', line: '#9ED4C6' },
+  { key: 'coral',       name: 'Coral',       bg: '#F8D5CC', ink: '#8C3B2A', line: '#EDA897' },
+  { key: 'arena',       name: 'Arena',       bg: '#EDE3D5', ink: '#66513B', line: '#D4C1A6' }
+];
+const pal = key => PALETTE.find(p => p.key === key) || PALETTE[9];
+const palVars = key => { const p = pal(key); return `--c-bg:${p.bg};--c-ink:${p.ink};--c-line:${p.line};--c:${p.line}`; };
+
+/* ---------- Estado ---------- */
+const LS_KEY = 'pilates_horas_v1';
+const defaults = () => ({ locales: [], agenda: [], registros: [], url: '', queue: [] });
+function load() { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); if (d) return Object.assign(defaults(), d); } catch (e) {} return defaults(); }
+const S = load();
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+
+const now = new Date();
+const view = {
+  weekStart: startOfWeek(now),
+  month: { y: now.getFullYear(), m: now.getMonth() },
+  sync: S.url ? 'ok' : 'local',
+  saving: new Set(),
+  pop: null,
+  drawer: false
+};
+
+const localById = id => S.locales.find(l => l.id === id);
+const activeLocales = () => S.locales.filter(l => l.activo !== 'NO');
+const upsertOp = (sheet, row) => ({ op: 'upsert', sheet, row: { ...row } });
+const deleteOp = (sheet, id) => ({ op: 'delete', sheet, id });
+
+function horasDe(a) {
+  if (a.tipo === 'Extra') return round2(num(a.horas));
+  const [h1, m1] = String(a.inicio || '0:0').split(':').map(Number);
+  const [h2, m2] = String(a.fin || '0:0').split(':').map(Number);
+  const d = (h2 * 60 + m2) - (h1 * 60 + m1);
+  return d > 0 ? round2(d / 60) : 0;
+}
+const sortItems = (a, b) => a.tipo === b.tipo ? String(a.inicio || '').localeCompare(String(b.inicio || '')) : (a.tipo === 'Clase' ? -1 : 1);
+
+/* ---------- Toasts ---------- */
+function toast(msg, type = 'ok') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.innerHTML = `<span class="ti">${type === 'ok' ? ICON.check : type === 'warn' ? '!' : 'i'}</span><span>${esc(msg)}</span>`;
+  const box = $('#toasts'); while (box.children.length >= 2) box.firstElementChild.remove();
+  box.append(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
+  setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 320); }, 3400);
+}
+
+/* ---------- Sincronización con Apps Script ---------- */
+let flushing = false;
+
+function commit(ops, msg, savingId) {
+  save();
+  if (S.url && ops.length) {
+    S.queue.push(...ops); save();
+    if (savingId) view.saving.add(savingId);
+    renderAll();
+    flush(msg);
+  } else {
+    renderAll();
+    if (msg) toast(msg + (S.url ? '' : ' · guardado en este dispositivo'));
+  }
+}
+
+async function flush(msg, silent) {
+  if (!S.url || flushing || !S.queue.length) { renderSync(); return !S.queue.length; }
+  flushing = true; setSync('syncing');
+  const batch = S.queue.slice();
+  try {
+    const res = await fetch(S.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // evita preflight CORS en Apps Script
+      body: JSON.stringify({ ops: batch })
+    });
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error || 'Error en Apps Script');
+    S.queue.splice(0, batch.length); save();
+    flushing = false; setSync('ok');
+    view.saving.clear(); renderWeek(); renderToday();
+    if (!silent) toast((msg ? msg + ' · ' : '') + 'guardado en Google Sheets');
+    if (S.queue.length) return flush(null, true);
+    return true;
+  } catch (err) {
+    flushing = false; setSync('error');
+    view.saving.clear(); renderWeek(); renderToday();
+    if (!silent) toast('No se pudo guardar en Sheets. Quedó en este dispositivo y se reintentará.', 'warn');
+    console.warn(err);
+    return false;
+  }
+}
+
+const normLocal = l => ({ id: String(l.id), nombre: String(l.nombre || ''), tarifa: num(l.tarifa), color: String(l.color || 'rosa'), activo: String(l.activo).toUpperCase() === 'NO' ? 'NO' : 'SI', actualizado: String(l.actualizado || '') });
+const normAgenda = a => ({ id: String(a.id), fecha: String(a.fecha), tipo: a.tipo === 'Extra' ? 'Extra' : 'Clase', inicio: String(a.inicio || ''), fin: String(a.fin || ''), horas: num(a.horas), localId: String(a.localId), nota: String(a.nota || ''), estado: a.estado === 'validada' ? 'validada' : 'pendiente', registroId: String(a.registroId || '') });
+const normReg = r => ({ id: String(r.id), fecha: String(r.fecha), localId: String(r.localId), local: String(r.local || ''), tipo: String(r.tipo || 'Clase'), horas: num(r.horas), tarifa: num(r.tarifa), monto: num(r.monto), origenId: String(r.origenId || ''), validadoEn: String(r.validadoEn || '') });
+
+async function pull(showToast) {
+  if (!S.url) return;
+  setSync('syncing');
+  try {
+    if (S.queue.length) { const ok = await flush(null, true); if (!ok) throw new Error('cola pendiente'); }
+    const res = await fetch(S.url + (S.url.includes('?') ? '&' : '?') + 't=' + Date.now());
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error);
+    const d = j.data;
+    const remoteEmpty = !d.Locales.length && !d.Agenda_Semanal.length && !d.Horas_Registradas.length;
+    const localHas = S.locales.length || S.agenda.length || S.registros.length;
+    if (remoteEmpty && localHas) {
+      S.queue.push(...S.locales.map(r => upsertOp('Locales', r)), ...S.agenda.map(r => upsertOp('Agenda_Semanal', r)), ...S.registros.map(r => upsertOp('Horas_Registradas', r)));
+      save();
+      await flush('Tus datos se subieron', false);
+    } else {
+      S.locales = d.Locales.map(normLocal);
+      S.agenda = d.Agenda_Semanal.map(normAgenda);
+      S.registros = d.Horas_Registradas.map(normReg);
+      save(); setSync('ok'); renderAll();
+      if (showToast) toast('Sincronizado con Google Sheets');
+    }
+  } catch (err) {
+    setSync('error');
+    toast('No se pudo leer Google Sheets. Revisá la URL y que el acceso sea “Cualquier usuario”.', 'warn');
+    console.warn(err);
+  }
+}
+
+function setSync(st) { view.sync = st; renderSync(); }
+function syncState() {
+  if (!S.url) return { cls: 'local', text: 'Solo en este dispositivo' };
+  if (view.sync === 'syncing') return { cls: 'syncing', text: 'Sincronizando…' };
+  if (S.queue.length || view.sync === 'error') return { cls: 'error', text: 'Sin sincronizar' + (S.queue.length ? ` (${S.queue.length})` : '') };
+  return { cls: 'ok', text: 'Conectado a Sheets' };
+}
+function renderSync() {
+  const st = syncState();
+  $('#syncPill').className = 'sync-pill ' + st.cls;
+  $('#syncText').textContent = st.text;
+  const cs = $('#connStatus');
+  cs.className = 'conn-status ' + st.cls;
+  cs.lastElementChild.textContent = S.url ? st.text : 'Sin conectar: los datos se guardan solo en este navegador';
+}
+
+/* ---------- Acciones ---------- */
+function toggleCheck(id) {
+  const a = S.agenda.find(x => x.id === id); if (!a) return;
+  if (view.saving.has(id)) return;
+  if (a.estado === 'validada') {
+    if (!confirm('¿Quitar la validación? Estas horas se eliminarán del registro definitivo.')) return;
+    const regId = a.registroId;
+    S.registros = S.registros.filter(r => r.id !== regId);
+    a.estado = 'pendiente'; a.registroId = '';
+    const ops = [upsertOp('Agenda_Semanal', a)];
+    if (regId) ops.unshift(deleteOp('Horas_Registradas', regId));
+    commit(ops, 'Validación quitada', id);
+    return;
+  }
+  const loc = localById(a.localId);
+  const h = horasDe(a);
+  if (!loc || !h) return toast('Revisá el local y el horario antes de validar', 'warn');
+  const reg = {
+    id: uid(), fecha: a.fecha, localId: loc.id, local: loc.nombre, tipo: a.tipo,
+    horas: h, tarifa: num(loc.tarifa), monto: round2(h * num(loc.tarifa)),
+    origenId: a.id, validadoEn: new Date().toISOString()
+  };
+  S.registros.push(reg);
+  a.estado = 'validada'; a.registroId = reg.id; a.horas = h;
+  view.pop = id;
+  commit([upsertOp('Horas_Registradas', reg), upsertOp('Agenda_Semanal', a)], a.tipo === 'Extra' ? 'Hora extra validada' : 'Clase validada', id);
+}
+
+function copyPrevWeek() {
+  const from = ymd(addDays(view.weekStart, -7)), to = ymd(addDays(view.weekStart, -1));
+  const prev = S.agenda.filter(a => a.tipo === 'Clase' && a.fecha >= from && a.fecha <= to);
+  if (!prev.length) return toast('La semana anterior no tiene clases para copiar', 'info');
+  const ops = [];
+  prev.forEach(a => {
+    const nf = ymd(addDays(parseYmd(a.fecha), 7));
+    if (S.agenda.some(b => b.fecha === nf && b.inicio === a.inicio && b.localId === a.localId)) return;
+    const n = { ...a, id: uid(), fecha: nf, estado: 'pendiente', registroId: '' };
+    S.agenda.push(n); ops.push(upsertOp('Agenda_Semanal', n));
+  });
+  if (!ops.length) return toast('Esas clases ya están en esta semana', 'info');
+  commit(ops, `${ops.length} ${ops.length === 1 ? 'clase copiada' : 'clases copiadas'} como pendientes`);
+}
+
+/* ---------- Render ---------- */
+function weekLabel(ws, we) {
+  if (ws.getMonth() === we.getMonth()) return `${ws.getDate()} – ${we.getDate()} de ${MONTHS[we.getMonth()]} ${we.getFullYear()}`;
+  return `${ws.getDate()} ${MS[ws.getMonth()]} – ${we.getDate()} ${MS[we.getMonth()]} ${we.getFullYear()}`;
+}
+
+function cardHTML(a) {
+  const loc = localById(a.localId) || { nombre: 'Local eliminado', color: 'arena', tarifa: 0 };
+  const done = a.estado === 'validada';
+  const h = horasDe(a);
+  const reg = done ? S.registros.find(r => r.id === a.registroId) : null;
+  const amount = done && reg ? money(reg.monto) : '≈ ' + money(h * num(loc.tarifa));
+  const time = a.tipo === 'Extra' ? 'Hora extra' : `${esc(a.inicio)} – ${esc(a.fin)}`;
+  const saving = view.saving.has(a.id);
+  return `<article class="cls ${done ? 'is-done' : ''} ${saving ? 'is-saving' : ''}" data-card="${a.id}" style="${palVars(loc.color)}">
+    <button class="cls-body" data-act="edit" data-id="${a.id}">
+      <span class="cls-time">${time}</span>
+      <span class="cls-loc">${esc(loc.nombre)}</span>
+      <span class="cls-meta">${fmtH(h)} · ${amount}</span>
+      ${a.nota ? `<span class="cls-note">${esc(a.nota)}</span>` : ''}
+    </button>
+    <button class="chk" data-act="check" data-id="${a.id}" aria-pressed="${done}" aria-label="${done ? 'Quitar validación' : 'Validar: la clase se realizó'}" title="${done ? 'Validada · clic para quitar' : 'Marcar como realizada'}">${saving ? '<span class="spin"></span>' : ICON.check}</button>
+  </article>`;
+}
+
+function renderLegend() {
+  const act = activeLocales();
+  $('#legend').innerHTML = act.map(l => `<span class="chip" style="--c:${pal(l.color).line}"><i></i>${esc(l.nombre)}</span>`).join('') +
+    (act.length ? `<span class="sep"></span><span class="lg-pend"><b></b>Programada</span><span class="lg-done"><b></b>Validada</span>` : '');
+}
+
+function renderWeek() {
+  const ws = view.weekStart, we = addDays(ws, 6);
+  $('#weekLabel').textContent = weekLabel(ws, we);
+  const grid = $('#weekGrid');
+  if (!S.locales.length) {
+    grid.innerHTML = `<div class="empty"><h4>Empecemos por tus locales</h4><p>Creá los estudios donde das clase, con su valor por hora y un color.</p><button class="btn primary" data-act="open-settings">Gestionar locales</button></div>`;
+    $('#weekStats').textContent = '';
+    return;
+  }
+  const todayS = ymd(new Date());
+  let wH = 0, wPend = 0;
+  grid.innerHTML = Array.from({ length: 7 }, (_, i) => {
+    const d = addDays(ws, i), f = ymd(d);
+    const items = S.agenda.filter(a => a.fecha === f).sort(sortItems);
+    const regs = S.registros.filter(r => r.fecha === f);
+    const h = sum(regs, 'horas'), m = sum(regs, 'monto');
+    wH += h; wPend += items.filter(a => a.estado !== 'validada').length;
+    return `<div class="day ${f === todayS ? 'is-today' : ''}" style="--i:${i}">
+      <div class="day-head">
+        <div><span class="dname">${DAYS[i]}</span><span class="dnum">${d.getDate()}</span></div>
+        <div class="dtot">${h ? `<b>${fmtH(h)}</b><span>${money(m)}</span>` : '<span>Sin horas</span>'}</div>
+      </div>
+      <div class="day-items">${items.map(cardHTML).join('')}</div>
+      <button class="add-slot" data-act="add" data-date="${f}">${ICON.plus} Agregar</button>
+    </div>`;
+  }).join('');
+  $('#weekStats').textContent = `${fmtH(wH)} validadas · ${wPend} por validar`;
+  applyPop();
+}
+
+function applyPop() {
+  if (!view.pop) return;
+  document.querySelectorAll(`[data-card="${view.pop}"]`).forEach(el => el.classList.add('pop'));
+  setTimeout(() => { view.pop = null; }, 50);
+}
+
+function renderToday() {
+  const t = new Date(), f = ymd(t);
+  $('#todayLabel').textContent = cap(t.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }));
+  const regs = S.registros.filter(r => r.fecha === f);
+  const items = S.agenda.filter(a => a.fecha === f).sort(sortItems);
+  $('#tHours').textContent = fmtH(sum(regs, 'horas'));
+  $('#tMoney').textContent = money(sum(regs, 'monto'));
+  const pend = items.filter(a => a.estado !== 'validada').length;
+  $('#tPend').textContent = pend ? `${pend} por validar` : (items.length ? 'Todo validado ✓' : '');
+  $('#tList').innerHTML = items.length ? items.map(cardHTML).join('') : '<p class="muted small" style="margin:0">No hay clases programadas para hoy.</p>';
+  applyPop();
+}
+
+function renderExtraSelect() {
+  const sel = $('#exLocal'), prev = sel.value;
+  const act = activeLocales();
+  sel.innerHTML = act.length ? act.map(l => `<option value="${l.id}">${esc(l.nombre)} · ${money(l.tarifa)}/h</option>`).join('') : '<option value="">Primero creá un local</option>';
+  if (act.some(l => l.id === prev)) sel.value = prev;
+}
+
+function renderMonth() {
+  const { y, m } = view.month;
+  const key = `${y}-${pad(m + 1)}`;
+  $('#monthLabel').textContent = `${cap(MONTHS[m])} ${y}`;
+  const regs = S.registros.filter(r => String(r.fecha).startsWith(key));
+  const total = sum(regs, 'monto'), horas = sum(regs, 'horas');
+  const extras = sum(regs.filter(r => r.tipo === 'Extra'), 'horas');
+  const pend = S.agenda.filter(a => a.estado !== 'validada' && String(a.fecha).startsWith(key));
+  $('#mTotal').textContent = money(total);
+  $('#mSub').textContent = regs.length ? `${regs.length} registros validados` : 'Sin horas validadas';
+  $('#mHours').textContent = fmtH(horas);
+  $('#mExtra').textContent = fmtH(extras);
+  $('#mPend').textContent = pend.length ? `${pend.length} · ${fmtH(pend.reduce((s, a) => s + horasDe(a), 0))}` : '0';
+
+  const by = {};
+  regs.forEach(r => { (by[r.localId] ||= { horas: 0, monto: 0, nombre: r.local }); by[r.localId].horas += num(r.horas); by[r.localId].monto += num(r.monto); });
+  const rows = Object.entries(by).sort((a, b) => b[1].monto - a[1].monto);
+  const max = Math.max(1, ...rows.map(r => r[1].monto));
+  $('#mLocales').innerHTML = rows.length ? rows.map(([id, v]) => {
+    const loc = localById(id);
+    return `<div class="loc-row" style="${palVars(loc ? loc.color : 'arena')}">
+      <div class="nm"><i></i>${esc(loc ? loc.nombre : v.nombre)}</div>
+      <div class="vl"><span>${fmtH(v.horas)}</span><b>${money(v.monto)}</b></div>
+      <div class="bar"><span data-w="${(v.monto / max * 100).toFixed(1)}"></span></div>
+    </div>`;
+  }).join('') : '<p class="muted small">Cuando valides clases, vas a ver acá el desglose por local.</p>';
+  requestAnimationFrame(() => document.querySelectorAll('#mLocales .bar span').forEach(s => s.style.width = s.dataset.w + '%'));
+
+  const days = {};
+  regs.forEach(r => { (days[r.fecha] ||= []).push(r); });
+  const dk = Object.keys(days).sort();
+  $('#mDays').innerHTML = dk.length ? `<div class="days-list">${dk.map(f => {
+    const list = days[f], d = parseYmd(f);
+    const dots = [...new Set(list.map(r => r.localId))].map(id => { const l = localById(id); return `<i style="--c:${pal(l ? l.color : 'arena').line}"></i>`; }).join('');
+    return `<div><span class="d">${DAYS[(d.getDay() + 6) % 7]} ${pad(d.getDate())}</span><span class="dots">${dots}</span><span class="h">${fmtH(sum(list, 'horas'))}</span><span class="m">${money(sum(list, 'monto'))}</span></div>`;
+  }).join('')}</div>` : '<p class="muted small">Sin días con horas validadas este mes.</p>';
+}
+
+function swatches(name, sel) {
+  return `<div class="swatches">${PALETTE.map(p => `<label class="sw" title="${p.name}"><input type="radio" name="${name}" value="${p.key}" ${p.key === sel ? 'checked' : ''}><span style="background:${p.bg};--ring:${p.line}"></span></label>`).join('')}</div>`;
+}
+
+function renderSettings() {
+  $('#localesList').innerHTML = S.locales.length ? S.locales.map(l => {
+    const arch = l.activo === 'NO';
+    return `<form class="loc ${arch ? 'is-archived' : ''}" data-id="${l.id}" style="${palVars(l.color)}" autocomplete="off">
+      <div class="loc-top"><input name="nombre" value="${esc(l.nombre)}" required maxlength="40" aria-label="Nombre del local">${arch ? '<span class="tag">Archivado</span>' : ''}</div>
+      <div class="loc-mid"><label class="money-in"><span>$</span><input name="tarifa" type="number" min="0" step="any" value="${num(l.tarifa)}" required aria-label="Valor por hora"></label><span class="muted small">por hora</span></div>
+      ${swatches('color-' + l.id, l.color)}
+      <div class="loc-actions"><button type="button" class="link" data-archive="${l.id}">${arch ? 'Reactivar' : 'Archivar'}</button><button class="btn primary sm" type="submit">Guardar cambios</button></div>
+    </form>`;
+  }).join('') : '<p class="muted small">Todavía no cargaste locales.</p>';
+  const used = S.locales.map(l => l.color);
+  const free = (PALETTE.find(p => !used.includes(p.key)) || PALETTE[0]).key;
+  $('#newSwatches').innerHTML = swatches('color', free);
+  $('#urlInput').value = S.url;
+  renderSync();
+}
+
+function renderAll() {
+  renderSync(); renderLegend(); renderWeek(); renderToday(); renderExtraSelect(); renderMonth();
+  if (view.drawer) renderSettings();
+}
+
+/* ---------- Modal de clase ---------- */
+const itemForm = $('#itemForm'), itemDlg = $('#itemDlg');
+itemForm.repetir.innerHTML = '<option value="0">No repetir</option>' + Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">Cada semana · ${i + 1} ${i ? 'semanas más' : 'semana más'}</option>`).join('');
+
+function setTipo() {
+  const t = itemForm.querySelector('input[name=tipo]:checked').value;
+  itemForm.dataset.tipo = t;
+  itemForm.inicio.required = itemForm.fin.required = t === 'Clase';
+  itemForm.horas.required = t === 'Extra';
+  const edit = itemForm.dataset.mode === 'edit';
+  $('#itemTitle').textContent = (edit ? (itemForm.dataset.locked ? '' : 'Editar ') : 'Nueva ') + (t === 'Extra' ? 'hora extra' : 'clase') + (itemForm.dataset.locked ? ' validada' : '');
+  $('#itemTitle').textContent = cap($('#itemTitle').textContent.trim());
+}
+itemForm.addEventListener('change', e => { if (e.target.name === 'tipo') setTipo(); });
+
+function openItem(id, date) {
+  if (!activeLocales().length && !id) { toast('Primero creá un local', 'info'); return openDrawer(); }
+  itemForm.reset();
+  const a = id ? S.agenda.find(x => x.id === id) : null;
+  const locked = !!(a && a.estado === 'validada');
+  const opts = activeLocales().slice();
+  if (a && !opts.some(l => l.id === a.localId) && localById(a.localId)) opts.push(localById(a.localId));
+  itemForm.localId.innerHTML = opts.map(l => `<option value="${l.id}">${esc(l.nombre)}</option>`).join('');
+  itemForm.dataset.mode = a ? 'edit' : 'new';
+  itemForm.dataset.id = a ? a.id : '';
+  itemForm.dataset.locked = locked ? '1' : '';
+  if (a) {
+    itemForm.querySelector(`input[name=tipo][value="${a.tipo}"]`).checked = true;
+    itemForm.fecha.value = a.fecha; itemForm.localId.value = a.localId;
+    itemForm.inicio.value = a.inicio; itemForm.fin.value = a.fin;
+    itemForm.horas.value = a.tipo === 'Extra' ? num(a.horas) : '';
+    itemForm.nota.value = a.nota || '';
+  } else {
+    itemForm.fecha.value = date || ymd(new Date());
+    itemForm.inicio.value = '09:00'; itemForm.fin.value = '10:00';
+  }
+  [...itemForm.elements].forEach(el => { if (!el.hasAttribute('data-close') && el.type !== 'button') el.disabled = locked; });
+  $('#lockNote').hidden = !locked;
+  $('#itemSave').hidden = locked;
+  $('#itemDelete').hidden = !a || locked;
+  setTipo();
+  itemDlg.showModal();
+}
+
+itemForm.addEventListener('submit', e => {
+  e.preventDefault();
+  const fd = Object.fromEntries(new FormData(itemForm));
+  const tipo = fd.tipo;
+  const base = {
+    fecha: fd.fecha, tipo, localId: fd.localId, nota: (fd.nota || '').trim(),
+    inicio: tipo === 'Clase' ? fd.inicio : '', fin: tipo === 'Clase' ? fd.fin : '', horas: 0
+  };
+  base.horas = tipo === 'Extra' ? round2(num(fd.horas)) : horasDe(base);
+  if (!base.horas) return toast(tipo === 'Clase' ? 'La hora de fin tiene que ser posterior al inicio' : 'Indicá una cantidad de horas válida', 'warn');
+  const ops = [];
+  let msg;
+  if (itemForm.dataset.mode === 'edit') {
+    const a = S.agenda.find(x => x.id === itemForm.dataset.id);
+    Object.assign(a, base);
+    ops.push(upsertOp('Agenda_Semanal', a));
+    msg = 'Cambios guardados';
+  } else {
+    const reps = tipo === 'Clase' ? parseInt(fd.repetir || '0', 10) : 0;
+    for (let k = 0; k <= reps; k++) {
+      const n = { id: uid(), ...base, fecha: ymd(addDays(parseYmd(base.fecha), 7 * k)), estado: 'pendiente', registroId: '' };
+      S.agenda.push(n); ops.push(upsertOp('Agenda_Semanal', n));
+    }
+    msg = ops.length > 1 ? `${ops.length} clases programadas` : (tipo === 'Extra' ? 'Hora extra programada' : 'Clase programada');
+    const d = parseYmd(base.fecha);
+    if (d < view.weekStart || d > addDays(view.weekStart, 6)) goWeek(startOfWeek(d));
+  }
+  itemDlg.close();
+  commit(ops, msg);
+});
+
+$('#itemDelete').addEventListener('click', () => {
+  const id = itemForm.dataset.id;
+  const a = S.agenda.find(x => x.id === id);
+  if (!a || a.estado === 'validada') return;
+  if (!confirm('¿Eliminar esta clase programada?')) return;
+  S.agenda = S.agenda.filter(x => x.id !== id);
+  itemDlg.close();
+  commit([deleteOp('Agenda_Semanal', id)], 'Clase eliminada');
+});
+itemDlg.addEventListener('click', e => { if (e.target === itemDlg || e.target.closest('[data-close]')) itemDlg.close(); });
+
+/* ---------- Hora extra rápida ---------- */
+$('#exFecha').value = ymd(new Date());
+$('#extraForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target;
+  const loc = localById(f.localId.value);
+  const h = round2(num(f.horas.value));
+  if (!loc) { toast('Primero creá un local', 'info'); return openDrawer(); }
+  if (!h) return toast('Indicá una cantidad de horas válida', 'warn');
+  const item = { id: uid(), fecha: f.fecha.value, tipo: 'Extra', inicio: '', fin: '', horas: h, localId: loc.id, nota: f.nota.value.trim(), estado: 'pendiente', registroId: '' };
+  const ops = [];
+  let msg = 'Hora extra programada (pendiente de validar)';
+  if (f.validar.checked) {
+    const reg = { id: uid(), fecha: item.fecha, localId: loc.id, local: loc.nombre, tipo: 'Extra', horas: h, tarifa: num(loc.tarifa), monto: round2(h * num(loc.tarifa)), origenId: item.id, validadoEn: new Date().toISOString() };
+    S.registros.push(reg);
+    item.estado = 'validada'; item.registroId = reg.id;
+    ops.push(upsertOp('Horas_Registradas', reg));
+    msg = `Hora extra validada · ${money(reg.monto)}`;
+    view.pop = item.id;
+  }
+  S.agenda.push(item);
+  ops.push(upsertOp('Agenda_Semanal', item));
+  f.horas.value = ''; f.nota.value = '';
+  commit(ops, msg, f.validar.checked ? item.id : null);
+});
+
+/* ---------- Panel oculto ---------- */
+function openDrawer(focusConn) {
+  view.drawer = true; renderSettings();
+  $('#drawer').classList.add('open'); $('#scrim').classList.add('open');
+  $('#drawer').setAttribute('aria-hidden', 'false');
+  if (focusConn) setTimeout(() => $('#connSection').scrollIntoView({ behavior: 'smooth' }), 300);
+}
+function closeDrawer() {
+  view.drawer = false;
+  $('#drawer').classList.remove('open'); $('#scrim').classList.remove('open');
+  $('#drawer').setAttribute('aria-hidden', 'true');
+}
+$('#gearBtn').onclick = () => openDrawer();
+$('#syncPill').onclick = () => openDrawer(true);
+$('#drawerClose').onclick = closeDrawer;
+$('#scrim').onclick = closeDrawer;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && view.drawer && !itemDlg.open) closeDrawer(); });
+
+$('#localesList').addEventListener('change', e => {
+  if (e.target.type === 'radio') e.target.closest('.loc').setAttribute('style', palVars(e.target.value));
+});
+$('#localesList').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, l = localById(f.dataset.id); if (!l) return;
+  const nombre = f.nombre.value.trim(), tarifa = num(f.tarifa.value);
+  if (!nombre) return toast('El local necesita un nombre', 'warn');
+  const changedRate = tarifa !== num(l.tarifa);
+  Object.assign(l, { nombre, tarifa, color: f.querySelector('input[type=radio]:checked').value, actualizado: new Date().toISOString() });
+  commit([upsertOp('Locales', l)], changedRate ? 'Tarifa actualizada para las próximas clases' : 'Local actualizado');
+});
+$('#localesList').addEventListener('click', e => {
+  const b = e.target.closest('[data-archive]'); if (!b) return;
+  const l = localById(b.dataset.archive);
+  l.activo = l.activo === 'NO' ? 'SI' : 'NO';
+  l.actualizado = new Date().toISOString();
+  commit([upsertOp('Locales', l)], l.activo === 'NO' ? 'Local archivado (su historial se conserva)' : 'Local reactivado');
+});
+$('#newLocalForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target;
+  const nombre = f.nombre.value.trim();
+  if (!nombre) return;
+  if (S.locales.some(l => l.nombre.toLowerCase() === nombre.toLowerCase())) return toast('Ya existe un local con ese nombre', 'warn');
+  const l = { id: uid(), nombre, tarifa: num(f.tarifa.value), color: f.querySelector('input[name=color]:checked').value, activo: 'SI', actualizado: new Date().toISOString() };
+  S.locales.push(l);
+  f.reset();
+  commit([upsertOp('Locales', l)], `“${nombre}” agregado`);
+});
+
+$('#connectBtn').onclick = async () => {
+  const u = $('#urlInput').value.trim();
+  if (!/^https:\/\/script\.google\.com\/.+\/exec(\?.*)?$/.test(u)) return toast('Pegá la URL del Web App: empieza con script.google.com y termina en /exec', 'warn');
+  if (u !== S.url) S.queue = [];
+  S.url = u; save();
+  await pull(true);
+};
+$('#disconnectBtn').onclick = () => {
+  if (!S.url) return;
+  if (S.queue.length && !confirm('Hay cambios sin sincronizar. ¿Desconectar igual?')) return;
+  S.url = ''; S.queue = []; save(); setSync('local');
+  toast('Desconectado. Los datos siguen en este dispositivo.', 'info');
+};
+
+const gsCode = $('#gsCode').textContent.trim();
+$('#gsPre').textContent = gsCode;
+$('#copyGs').onclick = async e => {
+  e.preventDefault(); e.stopPropagation();
+  try { await navigator.clipboard.writeText(gsCode); }
+  catch (err) {
+    const ta = document.createElement('textarea'); ta.value = gsCode; document.body.append(ta); ta.select();
+    document.execCommand('copy'); ta.remove();
+  }
+  toast('Código copiado');
+};
+
+/* ---------- Navegación ---------- */
+function goWeek(ws) {
+  view.weekStart = ws;
+  const mid = addDays(ws, 3);
+  view.month = { y: mid.getFullYear(), m: mid.getMonth() };
+  const g = $('#weekGrid'); g.classList.remove('animate'); void g.offsetWidth; g.classList.add('animate');
+  renderWeek(); renderMonth();
+}
+$('#prevWeek').onclick = () => goWeek(addDays(view.weekStart, -7));
+$('#nextWeek').onclick = () => goWeek(addDays(view.weekStart, 7));
+$('#todayBtn').onclick = () => goWeek(startOfWeek(new Date()));
+$('#addBtn').onclick = () => {
+  const t = new Date(), inWeek = t >= view.weekStart && t <= addDays(view.weekStart, 7);
+  openItem(null, inWeek ? ymd(t) : ymd(view.weekStart));
+};
+$('#copyWeekBtn').onclick = copyPrevWeek;
+$('#prevMonth').onclick = () => { const d = new Date(view.month.y, view.month.m - 1, 1); view.month = { y: d.getFullYear(), m: d.getMonth() }; renderMonth(); };
+$('#nextMonth').onclick = () => { const d = new Date(view.month.y, view.month.m + 1, 1); view.month = { y: d.getFullYear(), m: d.getMonth() }; renderMonth(); };
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const { act, id } = t.dataset;
+  if (act === 'check') toggleCheck(id);
+  else if (act === 'edit') openItem(id);
+  else if (act === 'add') openItem(null, t.dataset.date);
+  else if (act === 'open-settings') openDrawer();
+});
+
+/* ---------- Inicio ---------- */
+renderAll();
+setTimeout(() => $('#weekGrid').classList.remove('animate'), 900);
+if (S.url) pull(false);
+setInterval(() => { if (S.url && S.queue.length) flush(null, true); }, 45000);
+window.addEventListener('online', () => { if (S.url && S.queue.length) flush('Reconectado'); });
+</script>
+</body>
+</html>
